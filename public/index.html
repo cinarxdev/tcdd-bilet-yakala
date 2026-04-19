@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCDD YHT | Premium Bilet Sistemi</title>
+    <link rel="icon" type="image/png" href="biletyakala.png">
+    <meta name="description" content="TCDD Bilet Takip Sistemi">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="logo">
+            <img src="biletyakala.png" alt="Bilet Yakala">
+        </div>
+        <button id="btn-show-watches" class="nav-btn" style="display: none;"><i class="fa-solid fa-list"></i> İzlemeler</button>
+    </header>
+
+    <div class="app-wrapper">
+
+        <section id="step-setup" class="step">
+            <div class="hero-container">
+                <h1 class="hero-title">Kurulum <span>Gerekli</span></h1>
+                <p class="hero-subtitle">Bildirimleri alabilmek için <code>.env</code> dosyasını yapılandırmanız gerekmektedir.</p>
+            </div>
+            <div class="search-card">
+                <div style="padding: 10px 0;">
+                    <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.8; margin-bottom: 15px;">
+                        Proje klasöründeki <code style="background: rgba(0,255,200,0.1); padding: 2px 8px; border-radius: 4px; color: var(--accent);">.env</code> dosyasını açın ve aşağıdaki değerleri girin:
+                    </p>
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 16px 20px; font-family: monospace; font-size: 13px; line-height: 2; color: var(--text-primary); margin-bottom: 20px;">
+                        <span style="color: var(--accent);">TELEGRAM_TOKEN</span>=<span style="color: var(--text-muted);">BotFather'dan aldığınız token</span><br>
+                        <span style="color: var(--accent);">TELEGRAM_CHAT_ID</span>=<span style="color: var(--text-muted);">Mesaj gönderilecek Chat ID</span><br>
+                        <span style="color: var(--accent);">TCDD_BROWSER_PATH</span>=<span style="color: var(--text-muted);">Tarayıcı yolu (opsiyonel)</span>
+                    </div>
+                    <p id="setup-error-msg" style="color: #ff4d59; font-size: 13px; margin-bottom: 15px; display: none;"></p>
+                </div>
+                <div class="action-row">
+                    <button id="btn-check-setup" class="primary-btn">
+                        Devam Et <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="step-route" class="step active">
+            <div class="hero-container">
+                <h1 class="hero-title">Biletler Açılınca<br><span>Hemen Yakalayın</span></h1>
+                <p class="hero-subtitle">Tükenen seferleri 7/24 sizin yerinize izliyoruz,<br>boş koltuk bulunduğu an
+                    bildirim gönderiyoruz.</p>
+
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>Anlık <b>Telegram Bildirimi</b></span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Gidiş-Dönüş <b>Full Takip</b></span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-chair"></i>
+                        <span>Koltuk <b>Durum Kontrolü</b></span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>7/24 <b>Kesintisiz İzleme</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-card">
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <label>Nereden</label>
+                        <div class="input-field">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="input-dep" placeholder="Kalkış İstasyonu" autocomplete="off">
+                            <div id="results-dep" class="dropdown"></div>
+                        </div>
+                    </div>
+
+                    <button class="swap-btn" type="button" id="btn-swap-stations">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </button>
+
+                    <div class="input-wrapper">
+                        <label>Nereye</label>
+                        <div class="input-field">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <input type="text" id="input-arr" placeholder="Varış İstasyonu" disabled autocomplete="off">
+                            <div id="results-arr" class="dropdown"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <label>Gidiş Tarihi</label>
+                        <div class="input-field">
+                            <i class="fa-regular fa-calendar"></i>
+                            <input type="date" id="input-date">
+                        </div>
+                    </div>
+
+                    <button class="swap-btn" type="button" style="visibility:hidden;">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </button>
+
+                    <div class="input-wrapper">
+                        <label class="modern-checkbox-label" for="cb-roundtrip">
+                            <input type="checkbox" id="cb-roundtrip" class="modern-checkbox">
+                            <span class="custom-checkmark"></span>
+                            Dönüş Ekle
+                        </label>
+                        <div class="input-field disabled" id="return-wrap">
+                            <i class="fa-solid fa-calendar-plus" style="opacity:0.5;"></i>
+                            <input type="date" id="input-return-date" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button id="btn-search" class="primary-btn" disabled>
+                        Bilet Bul <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="step-trips" class="step">
+            <div class="step-header">
+                <button class="icon-btn" onclick="showStep('route')" title="Geri Dön">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2>Uygun Seferler</h2>
+            </div>
+            <p class="subtitle" id="route-summary">Rota bilgisi yükleniyor...</p>
+
+            <div id="trips-container" class="trips-list">
+                
+            </div>
+        </section>
+
+        <section id="step-finish" class="step">
+            <div class="hero-section text-center">
+                <div class="success-icon-wrapper" style="font-size: 64px; color: var(--green); margin-bottom: 20px;">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h1 style="font-size: 36px; margin-bottom: 5px;">Başarıyla Eklendi</h1>
+                <p>Belirttiğiniz seferler izlemeye alındı. Boş koltuk bulunduğu an Telegram üzerinden bildirim alacaksınız.</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-main">
+                    <span class="train-number" id="finish-train-no">--</span>
+                    <span class="time" id="finish-time" style="font-size: 20px;">00:00</span>
+                </div>
+                <div class="summary-details">
+                    <span id="finish-route-text">Ankara → İstanbul</span>
+                    <span id="finish-date-text">--/--/----</span>
+                </div>
+            </div>
+
+            <div class="action-column" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <button class="primary-btn" onclick="loadWatches()" style="max-width:350px;">
+                    <i class="fa-solid fa-list"></i> Aktif İzlemeleri Gör
+                </button>
+                <button class="secondary-btn" onclick="showStep('route')" style="max-width:350px;">
+                    <i class="fa-solid fa-plane-up"></i> Yeni Sefer Ara
+                </button>
+            </div>
+        </section>
+
+        <section id="step-watches" class="step">
+            <div class="step-header">
+                <button class="icon-btn" onclick="showStep('route')" title="Geri Dön">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2>Aktif İzlemeler</h2>
+            </div>
+            
+            <div class="search-card" style="margin-bottom: 20px; padding: 15px;">
+                <div style="display:flex; align-items:center; gap: 15px; flex-wrap: wrap;">
+                    <div style="flex:1; min-width: 200px;">
+                        <label style="font-size: 13px; margin-bottom: 5px; display: block;">Kontrol Aralığı (Dakika)</label>
+                        <div class="input-field" style="height: 40px;">
+                            <i class="fa-solid fa-clock"></i>
+                            <input type="number" id="input-interval" min="2" max="720" value="2">
+                        </div>
+                    </div>
+                    <button id="btn-save-interval" class="primary-btn" style="height: 40px; margin-top: 22px; width: auto; padding: 0 20px;">
+                        Kaydet
+                    </button>
+                </div>
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+                    * 2 ile 720 dakika arası değer girebilirsiniz.
+                </p>
+            </div>
+
+            <p class="subtitle">Şu anda izlenen seferler sekmesi.</p>
+
+            <div id="watches-container" class="trips-grid">
+                
+            </div>
+        </section>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
